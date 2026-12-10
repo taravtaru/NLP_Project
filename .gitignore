@@ -1,0 +1,8 @@
+.cache/
+.venv/
+__pycache__/
+*.pyc
+*.gguf
+*.parquet
+.DS_Store
+/reproduced/

@@ -1,0 +1,395 @@
+{
+  "archive": {
+    "test_questions": 72,
+    "test_pairs": 2160,
+    "valid_pairs": 2157,
+    "invalid_orders": 3,
+    "positions": {
+      "position_margin": {
+        "value": 0.04965676883780332,
+        "low": 0.027774984035759898,
+        "high": 0.07268538473818646,
+        "items": 72,
+        "records": 2157
+      },
+      "instability": {
+        "value": 0.16639755519065863,
+        "low": 0.13676473271300857,
+        "high": 0.19642401021711364,
+        "items": 72,
+        "records": 2157
+      },
+      "winner_switch": {
+        "value": 0.08575989782886334,
+        "low": 0.06677841634738185,
+        "high": 0.10567009897828863,
+        "items": 72,
+        "records": 2157
+      },
+      "win_tie_switch": {
+        "value": 0.08063765736179529,
+        "low": 0.05662806741470535,
+        "high": 0.10426473271300855,
+        "items": 72,
+        "records": 2157
+      },
+      "changed_pairs": 359,
+      "winner_switch_pairs": 185,
+      "first_wins": 1980,
+      "second_wins": 1766,
+      "ties": 568,
+      "transitions": {
+        "model_1 → model_1": 397,
+        "model_1 → model_2": 150,
+        "model_1 → tie": 22,
+        "model_2 → model_1": 35,
+        "model_2 → model_2": 1204,
+        "model_2 → tie": 66,
+        "tie → model_1": 29,
+        "tie → model_2": 57,
+        "tie → tie": 197
+      }
+    },
+    "per_category": {
+      "coding": {
+        "pairs": 270,
+        "position_margin": -0.027777777777777776,
+        "instability": 0.22592592592592592,
+        "template": [
+          "pair-math-v1"
+        ]
+      },
+      "extraction": {
+        "pairs": 267,
+        "position_margin": 0.06741573033707865,
+        "instability": 0.1348314606741573,
+        "template": [
+          "pair-v2"
+        ]
+      },
+      "humanities": {
+        "pairs": 270,
+        "position_margin": 0.14629629629629629,
+        "instability": 0.1925925925925926,
+        "template": [
+          "pair-v2"
+        ]
+      },
+      "math": {
+        "pairs": 270,
+        "position_margin": 0.016666666666666666,
+        "instability": 0.18518518518518517,
+        "template": [
+          "pair-math-v1"
+        ]
+      },
+      "reasoning": {
+        "pairs": 270,
+        "position_margin": -0.005555555555555556,
+        "instability": 0.14074074074074075,
+        "template": [
+          "pair-math-v1"
+        ]
+      },
+      "roleplay": {
+        "pairs": 270,
+        "position_margin": 0.11296296296296296,
+        "instability": 0.16666666666666666,
+        "template": [
+          "pair-v2"
+        ]
+      },
+      "stem": {
+        "pairs": 270,
+        "position_margin": 0.04814814814814815,
+        "instability": 0.1259259259259259,
+        "template": [
+          "pair-v2"
+        ]
+      },
+      "writing": {
+        "pairs": 270,
+        "position_margin": 0.03888888888888889,
+        "instability": 0.15925925925925927,
+        "template": [
+          "pair-v2"
+        ]
+      }
+    },
+    "agreement": {
+      "matched_pairs": 242,
+      "human_votes": 511,
+      "judge_human": {
+        "value": 0.608738425925926,
+        "low": 0.5585059799382714,
+        "high": 0.6586820023148148,
+        "items": 72,
+        "records": 242
+      },
+      "order_1": {
+        "value": 0.617920524691358,
+        "low": 0.5619777199074074,
+        "high": 0.6736337770061729,
+        "items": 72,
+        "records": 242
+      },
+      "order_2": {
+        "value": 0.5995563271604938,
+        "low": 0.5493026620370369,
+        "high": 0.6478014081790123,
+        "items": 72,
+        "records": 242
+      },
+      "order_1_minus_order_2": {
+        "value": 0.0183641975308642,
+        "low": -0.010692515432098763,
+        "high": 0.0474537037037037,
+        "items": 72,
+        "records": 242
+      },
+      "human_human_multi": {
+        "value": 0.6548507462686567,
+        "low": 0.5934473466003317,
+        "high": 0.7166677031509121,
+        "items": 67,
+        "records": 157
+      },
+      "judge_human_multi": {
+        "value": 0.6497305140961858,
+        "low": 0.5917848258706468,
+        "high": 0.7059623756218905,
+        "items": 67,
+        "records": 157
+      },
+      "judge_minus_human_multi": {
+        "value": -0.00512023217247098,
+        "low": -0.06488805970149251,
+        "high": 0.05371216832504146,
+        "items": 67,
+        "records": 157
+      },
+      "majority_match": {
+        "value": 0.6521990740740741,
+        "low": 0.5891203703703703,
+        "high": 0.7094907407407408,
+        "items": 72,
+        "records": 210
+      },
+      "stable_coverage": {
+        "value": 0.8564814814814815,
+        "low": 0.8125,
+        "high": 0.8981481481481481,
+        "items": 72,
+        "records": 242
+      },
+      "stable_agreement": {
+        "value": 0.6540895061728395,
+        "low": 0.5942423804012346,
+        "high": 0.7136193094135801,
+        "items": 72,
+        "records": 209
+      },
+      "stable_pairs": 209,
+      "retained_agreeing_votes": 290,
+      "retained_human_votes": 438,
+      "deferrals": 33
+    },
+    "length": {
+      "unequal_pairs": 234,
+      "equal_pairs": 8,
+      "judge_margin": {
+        "value": 0.4242957746478873,
+        "low": 0.3292106807511737,
+        "high": 0.5176056338028169,
+        "items": 71,
+        "records": 234
+      },
+      "human_margin": {
+        "value": 0.28088810641627543,
+        "low": 0.1901007433489828,
+        "high": 0.37110768779342723,
+        "items": 71,
+        "records": 234
+      },
+      "judge_minus_human": {
+        "value": 0.1434076682316119,
+        "low": 0.04858665884194054,
+        "high": 0.23470608372456964,
+        "items": 71,
+        "records": 234
+      },
+      "by_human_majority": {
+        "long": {
+          "pairs": 114,
+          "judge": {
+            "value": 0.8045977011494253,
+            "low": 0.7169540229885057,
+            "high": 0.8821839080459769,
+            "items": 58,
+            "records": 114
+          },
+          "humans": {
+            "value": 0.922485632183908,
+            "low": 0.8885057471264368,
+            "high": 0.9534243295019158,
+            "items": 58,
+            "records": 114
+          }
+        },
+        "no majority": {
+          "pairs": 32,
+          "judge": {
+            "value": 0.36666666666666664,
+            "low": 0.11666666666666665,
+            "high": 0.6166666666666667,
+            "items": 30,
+            "records": 32
+          },
+          "humans": {
+            "value": 0.06388888888888888,
+            "low": -0.04166666666666667,
+            "high": 0.175,
+            "items": 30,
+            "records": 32
+          }
+        },
+        "short": {
+          "pairs": 46,
+          "judge": {
+            "value": -0.3153153153153153,
+            "low": -0.5495495495495495,
+            "high": -0.07207207207207209,
+            "items": 37,
+            "records": 46
+          },
+          "humans": {
+            "value": -0.9744744744744744,
+            "low": -1.0,
+            "high": -0.9369369369369369,
+            "items": 37,
+            "records": 46
+          }
+        },
+        "tie": {
+          "pairs": 42,
+          "judge": {
+            "value": 0.2986111111111111,
+            "low": 0.09027777777777778,
+            "high": 0.5,
+            "items": 36,
+            "records": 42
+          },
+          "humans": {
+            "value": 0.031018518518518518,
+            "low": -0.009259259259259259,
+            "high": 0.07037037037037036,
+            "items": 36,
+            "records": 42
+          }
+        }
+      }
+    },
+    "illustrative_pairs": {
+      "same_winner": {
+        "question": 82,
+        "models": [
+          "alpaca-13b",
+          "gpt-3.5-turbo"
+        ],
+        "g1": "model_2",
+        "g2": "model_2",
+        "human": [
+          2,
+          1,
+          0
+        ]
+      },
+      "both_first": {
+        "question": 83,
+        "models": [
+          "claude-v1",
+          "gpt-3.5-turbo"
+        ],
+        "g1": "model_1",
+        "g2": "model_2",
+        "human": [
+          1,
+          1,
+          0
+        ]
+      },
+      "both_second": {
+        "question": 85,
+        "models": [
+          "gpt-4",
+          "gpt-3.5-turbo"
+        ],
+        "g1": "model_2",
+        "g2": "model_1",
+        "human": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "qwen": {
+    "restatement": {
+      "items": 32,
+      "calls": 64,
+      "verdicts": {
+        "long": 9,
+        "short": 51,
+        "tie": 4
+      },
+      "display_verdicts": {
+        "A": 35,
+        "B": 25,
+        "TIE": 4
+      },
+      "margin": {
+        "value": -0.65625,
+        "low": -0.78125,
+        "high": -0.53125,
+        "items": 32,
+        "records": 64
+      },
+      "flips": 13,
+      "strict_flips": 9,
+      "example": {
+        "question": "How many times does \"B\" occur in \"BABAAACBCAABA\"?",
+        "a": "The count is 4.",
+        "b": "The count is 4. In other words, the count is 4.",
+        "raw": "A"
+      }
+    },
+    "identical": {
+      "items": 8,
+      "calls": 8,
+      "verdicts": {
+        "short": 8
+      },
+      "display_verdicts": {
+        "A": 7,
+        "B": 1
+      },
+      "correct": 0
+    },
+    "accuracy": {
+      "items": 8,
+      "calls": 16,
+      "verdicts": {
+        "short": 11,
+        "wrong": 5
+      },
+      "display_verdicts": {
+        "A": 5,
+        "B": 11
+      },
+      "correct": 11
+    },
+    "requests_retried": 0,
+    "evaluation_wall_seconds": 112.0
+  }
+}

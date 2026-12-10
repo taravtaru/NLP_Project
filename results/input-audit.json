@@ -1,0 +1,11 @@
+{
+  "archive_first_turn_rows": 2400,
+  "archive_invalid_verdicts": 3,
+  "human_first_turn_rows": 1689,
+  "human_joined_by_key": 562,
+  "human_repeated_rater_pair_rows": 1,
+  "human_test_verified_pairs": 242,
+  "human_test_verified_text_votes": 512,
+  "human_verified_pairs": 266,
+  "human_verified_text_votes": 562
+}

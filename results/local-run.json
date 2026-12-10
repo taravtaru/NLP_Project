@@ -1,0 +1,20 @@
+{
+  "model": "Qwen2.5-3B-Instruct-GGUF",
+  "quantization": "Q4_K_M",
+  "model_revision": "7dabda4d13d513e3e842b20f0d435c732f172cbe",
+  "weights_sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+  "runner_release": "b13146",
+  "runner_fingerprint": "b13146-ade310008",
+  "platform": "macOS arm64",
+  "device": "CPU",
+  "context_size": 1024,
+  "threads": 4,
+  "parallel": 1,
+  "temperature": 0,
+  "seed": 410,
+  "maximum_output_tokens": 8,
+  "pilot_requests": 4,
+  "test_requests": 88,
+  "allowed_outputs": ["A", "B", "TIE"],
+  "prompt_cache": false
+}
