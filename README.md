@@ -2,12 +2,12 @@
 
 This project measures position preference, verdict instability, and human agreement in archived MT-Bench evaluations. It also tests whether a local judge prefers a concise answer over an equally correct answer with a redundant restatement.
 
-Read the [report](REPORT.md) and [analysis protocol](PROTOCOL.md). All commands below run from the repository root. The verified environment was macOS arm64 with Python 3.15. Python 3.12 or newer is recommended. The local inference instructions require a compatible build of llama.cpp.
+Read the [report](REPORT.md) and [analysis protocol](PROTOCOL.md). All commands below run from the repository root. The original verified environment was macOS arm64 with Python 3.15. Reproduction from saved judgments was also verified on Python 3.12 and 3.14. The local inference instructions require a compatible build of llama.cpp.
 
 ## Reproduce the submitted results from saved judgments
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/analyze.py --output reproduced/metrics.json
@@ -15,7 +15,7 @@ diff -u results/metrics.json reproduced/metrics.json
 python scripts/plot.py --metrics reproduced/metrics.json --output reproduced
 ```
 
-This path recomputes estimates, bootstrap intervals and figures. It uses the checked-in, text-free MT-Bench derivatives and actual Qwen verdicts, including request hashes. It takes no API key or model download. Figure metadata and element IDs are deterministic. SVG fonts and layout can vary across environments.
+Use any installed Python 3.12 or newer in the first command. This path recomputes estimates, bootstrap intervals and figures from the checked-in MT-Bench derivatives and Qwen verdicts. The exploratory agreement analysis, including Cohen’s κ, nominal Krippendorff’s α and the contingency tables, is available under `archive.agreement.chance_corrected` in the output JSON. It takes no API key or model download. Figure metadata and element IDs are deterministic. SVG fonts and layout can vary across environments.
 
 ## Recreate derived MT-Bench data from source
 

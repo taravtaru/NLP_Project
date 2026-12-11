@@ -41,13 +41,13 @@ Use Qwen2.5-3B-Instruct Q4_K_M via llama.cpp, one independent context per call, 
 
 The model file is available locally. Initial Metal initialization failed. After freezing this plan, try CPU inference on the four pilot calls. Proceed if all four complete with recorded outputs and the projected run plus a 2× margin fits within 45 minutes. Keep a single technical retry for setup problems. If infeasible, deliver the archive analyses including the length contrast. Identify the controlled run as unexecuted or incomplete, retain a separately labeled pilot and exclude it from the test conclusions.
 
-## 4. Deliverables and ownership
+## 4. Team responsibilities
 
-| Workstream | Expected output | Independent cross-check |
-|---|---|---|
-| 1 · Archive and votes | Pinned download manifest, development/test split, normalized paired judgments, matched human votes, sample-flow table | Member 3 manually traces both orders and a swapped human ballot back to source |
-| 2 · Controlled study | Deterministic generator, smoke test, local inference script and verdict log, position and length controls | Member 1 verifies answer equivalence and one example per family |
-| 3 · Analysis and delivery | Question-level uncertainty, transition plot, human-agreement table, length figure, English report, README | Member 2 reproduces all final metrics from a clean checkout |
+**Ivan Miniaitsev** prepares the MT-Bench data. He records the source revisions and checksums, splits the questions into development and test sets, and matches the judge's verdicts in both answer orders to the human votes. His table shows how many pairs remain at each step. Maiia checks one pair against the original records to make sure the human vote still points to the same answer when the order is reversed.
+
+**Arsenii Kholkin** writes the question generator and runs Qwen locally. He runs the pilot, then tests the short answer against its restated version in both orders. He logs those verdicts along with the results of the identical-answer and accuracy controls. Ivan checks one example from each of the four question families to make sure the extra sentence preserves the answer.
+
+**Maiia Korablina** writes the English report and prepares the figures on verdict changes and answer length. She reports agreement with human voters alongside the question-level bootstrap intervals and explains how many pairs the two-order rule retains. She documents the analysis in the README. Arsenii checks those instructions by reproducing the final metrics from a clean checkout.
 
 Use scripts with exact commands for download, preparation, inference, analysis and verification. Store model weights, raw public data and the environment outside version control. The repository may contain compact derived verdicts, a source manifest with revisions and hashes, evaluation configuration and final aggregate outputs. Make regeneration of tables from saved decisions possible without running the model. Save outputs for any notebook that is ultimately included. Check the report's numeric claims against machine-readable results, flag examples as illustrative, and include limitations and attribution.
 

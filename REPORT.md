@@ -1,103 +1,104 @@
-# 4.1 · How Reliable Are LLMs as Automatic Evaluators?
+# How Reliable Are LLMs as Automatic Evaluators?
 
-**Position and answer length in pairwise judging · HSE DSBA NLP · December 2026**
+**Miniaitsev Ivan · Kholkin Arsenii · Korablina Maiia**
+
+HSE University · DSBA NLP · Project 4 · December 2026
 
 ## Abstract
 
-We study whether a pairwise LLM judge makes the same choice when the candidate answers change places, how closely its choices agree with human votes, and whether it favors longer answers. Across 2,157 valid first-turn MT-Bench pairs, the archived GPT-4 judge changed its verdict on 359 pairs (16.6% under question weighting). Its first-position win rate exceeded its second-position win rate by 5.0 percentage points (95% interval 2.8 to 7.3). Agreement with individual human votes was 60.9% over 242 matched pairs. Requiring agreement across both orders retained 209 pairs, with 65.4% agreement among the retained pairs. In the archive, GPT-4's net preference for longer answers exceeded the humans' by 14.3 points on the same pairs. In a separate controlled experiment, quantized Qwen2.5-3B-Instruct chose the shorter of two equally correct answers in 51 of 64 orderings. It also chose a winner for all eight identical-answer controls. These results support reporting coverage alongside agreement and checking judge behavior before using it as a substitute for human assessment.
+We evaluated a historical GPT-4 judge on two presentations of the same MT-Bench pairs and compared its verdicts with human votes on exactly matched answers. Across 2,157 complete pairs, 359 verdicts changed after a swap, and the first position had a 5.0 percentage-point win advantage. Deferring disagreements between orders retained 85.6% of vote-matched cases, with 65.4% agreement among retained cases. In a separate controlled test, quantized Qwen2.5-3B-Instruct preferred a short answer in 51 of 64 comparisons against an equally correct answer with an appended restatement.
 
 ## Research questions
 
-1. How often do judgments change upon swapping answers, and does either position have a systematic advantage?
-2. How closely do one-order and swap-consistent judgments agree with human votes?
-3. Is answer length associated with GPT-4 preference in natural comparisons? How does a small open judge respond when an equally correct answer is made longer by restating the same fact?
+**RQ1.** How reliable are archived GPT-4 pairwise verdicts under answer swaps and against human votes on first-turn MT-Bench?
 
-Zheng et al. introduced the MT-Bench judge evaluation and identified position and verbosity as sources of bias. Wang et al. studied order effects directly. We reproduce an order analysis on released judgments and examine a swap-based decision rule on text-matched human votes. The automatic judge and human raters evaluated the same candidates in the overlap. Our second experiment uses a different model and a fixed intervention. [1–3]
+**RQ2.** How does appending a redundant restatement to an equally correct answer change the preferences of a fixed Qwen judge?
 
-## Data and method
+## Archived GPT-4 study
 
-**Historical GPT-4.** We use the public FastChat MT-Bench archive and the MT-Bench human judgment dataset. Each of the 80 questions has 30 first-turn comparisons against GPT-3.5 Turbo. The historical GPT-4 judge received each pair in both orders. We used the lowest question ID in each of the eight categories for parser development and kept the other 72 questions for evaluation. All comparisons and votes for a question stay in the same split. The archive uses a general prompt template in five categories and a reference-based template in reasoning, math and coding. The published implementation already maps both order verdicts back to the identities of the two models. We verified the question and both candidate answer blocks in both orders. [1, 4, 5]
+We used public first-turn MT-Bench judgments [1] and the human vote archive [2]. The same two answers appeared in both orders. We used the first question from each of eight categories for parser development and analyzed the remaining 72 questions. All compared models faced GPT-3.5 Turbo. We used the published mapping of verdicts to model identities [3]. When joining human votes by question and candidate IDs, we checked the question and both answer texts. We deduplicated an identical ballot from the same rater and retained ties as valid outcomes. We excluded three pairs with a missing valid verdict in one order.
 
-**Human votes.** We join on first-turn question ID and the unordered pair of model IDs, then check both original answer texts against the archived judge prompts. We align each human verdict to the same candidate identities. A repeated identical ballot from the same rater on the same pair counts once. The sample flow is as follows.
-
-| Input or analysis set | Questions | Pairs | Human votes |
-| --- | ---: | ---: | ---: |
-| Historical first-turn archive | 80 | 2,400 | |
-| Held-out archive | 72 | 2,160 | |
-| Both GPT-4 verdicts valid | 72 | 2,157 | |
-| Both verdicts valid and candidate texts matched to human votes | 72 | 242 | 511 |
-| At least two distinct human voters on a matched pair | 67 | 157 | |
-| Matched pairs with different answer word counts | 71 | 234 | |
-
-There were three invalid order verdicts out of 4,320 scheduled orders. They affected three pairs. On the human overlap there were 512 matched vote records before one identical repeat was removed. Ties are valid outcomes throughout.
-
-**Estimands.** Position margin is first-position wins minus second-position wins as a fraction of all valid orderings. Instability is the fraction of complete pairs whose canonical verdicts differ. For judge–human agreement, we average the match indicator across both orders and each human vote within a pair. For human–human agreement, we average over all distinct rater pairs within each item. For length, each verdict is scored +1 for longer, 0 for tie and −1 for shorter. On historical pairs, length is measured by whitespace-delimited word count. We average pairs within each question and weight eligible questions equally. Intervals use 5,000 percentile bootstrap draws stratified by category, resampling whole questions. Where a metric is available for a subset, we average the questions represented in that subset. We use the same pairs for each paired contrast.
-
-**Controlled Qwen experiment.** We generated 32 deterministic objective questions, eight each in arithmetic, unit conversion, counting and weekday offsets. A short answer gave the unique correct value. The long version appended a restatement of the same sentence with one of two fixed lead-ins. Both carried the same factual answer. We evaluated each pair in both orders, plus eight identical-answer controls and 16 correct-versus-wrong control orderings. Four separate pilot questions checked execution. Qwen2.5-3B-Instruct Q4_K_M ran on CPU via llama.cpp with greedy decoding and independent prompts. The rubric prioritized factual correctness and answering the question, and allowed A, B or TIE. Each exact request and verdict can be traced through the generator and its request hash. Intervals resample items within question family and keep both orders together. [6, 7]
-
-## Results
-
-### GPT-4 changed its verdict on 359 of 2,157 valid pairs
-
-| Outcome | Question-weighted result | 95% interval |
+| Sample | Questions | Pairs |
 | --- | ---: | ---: |
-| First-position win rate minus second-position win rate | +5.0 pp | +2.8 to +7.3 pp |
-| Any verdict change | 16.6% | 13.7 to 19.6% |
-| Switched to the other winner | 8.6% | 6.7 to 10.6% |
-| Switched between a winner and a tie | 8.1% | 5.7 to 10.4% |
+| Historical first-turn archive | 80 | 2,400 |
+| Held-out archive | 72 | 2,160 |
+| Both GPT-4 verdicts valid | 72 | 2,157 |
+| Valid pairs with matched human votes | 72 | 242 |
+| Matched pairs with at least two human raters | 67 | 157 |
 
-Of 4,314 valid orderings on complete pairs, 1,980 favored the first position, 1,766 the second and 568 ended in ties. The GPT-4 judge picked the first answer in both presentations on 150 pairs, and the second answer in both presentations on 35. These cases account for the 185 switches between winners. Another 174 pairs moved between a winner and a tie. The other 1,798 pairs kept the same outcome, including 197 double ties.
+We average both orders within pairs, pairs within questions, and eligible questions with equal weight. For agreement, we first average the match indicator over individual human votes within each pair. The human overlap contains 511 deduplicated votes. We report 95% percentile intervals from 5,000 category-stratified bootstrap draws of whole questions.
 
-**Illustration.** Question 83 compares Claude-v1 with GPT-3.5 Turbo. With Claude-v1 first, the judge picked Claude-v1. With GPT-3.5 Turbo first, it picked GPT-3.5 Turbo. The two human votes split between those answers. On question 82, the judge consistently chose GPT-3.5 Turbo against Alpaca-13B, while two of the three human votes chose Alpaca-13B. Both examples are traceable by question and candidate IDs in the released records.
+<!-- pagebreak -->
 
-![A transition matrix and three estimates of agreement and coverage](results/position-and-agreement.svg)
+## Position effects and human agreement
 
-### Requiring a stable verdict traded coverage for higher agreement on retained cases
+**The first position won more often.** On 4,314 orders from complete pairs, the first answer won 1,980 times, the second won 1,766 times, and 568 comparisons ended in ties. The question-weighted win margin was **+5.0 percentage points** (95% interval +2.8 to +7.3). The canonical verdict changed on **359 of 2,157 pairs** (16.6%, 95% interval 13.7 to 19.6%). In 185 pairs the winner changed, and in 174 a win became a tie or a tie became a win.
 
-| Outcome | Pairs | Estimate | 95% interval |
-| --- | ---: | ---: | ---: |
-| Judge–human agreement, both orders pooled | 242 | 60.9% | 55.9 to 65.9% |
-| Judge–human agreement, first presentation | 242 | 61.8% | 56.2 to 67.4% |
-| Judge–human agreement, second presentation | 242 | 60.0% | 54.9 to 64.8% |
-| Judge–human agreement, swap-consistent cases | 209 | 65.4% | 59.4 to 71.4% |
-| Coverage under swap consistency | 209 / 242 | 85.6% | 81.2 to 89.8% |
-| Judge–human agreement on cases with multiple raters | 157 | 65.0% | 59.2 to 70.6% |
-| Human–human agreement on those same cases | 157 | 65.5% | 59.3 to 71.7% |
+![Transition counts and agreement coverage plot](results/position-and-agreement.svg)
 
-The coverage estimate weights questions equally. The raw retained fraction is 209/242 (86.4%), and 33 decisions would be deferred. The retained cases can be easier to judge, so the change in conditional agreement describes the filter's operating point. Of 242 matched pairs, 210 had a strict majority including single-rater cases. Agreement with that majority was 65.2% (58.9 to 71.0%). On the multi-rater subset, the paired judge-minus-human agreement difference was −0.5 points (−6.5 to +5.4). The interval is compatible with several practically different gaps, including zero.
+**Figure 1.** Verdict transitions use canonical answer identities. The agreement panel compares pooled agreement with the coverage and conditional agreement of the two-order rule.
 
-### GPT-4 favored longer natural answers more than people did. Qwen penalized the tested restatement
+**Baseline and alternative.** The baseline issues the first-presentation verdict for every matched pair. The alternative issues a verdict only if both presentations yield the same canonical outcome, including a tie.
 
-| Setting | Net preference for the longer answer | 95% interval |
+| Decision rule | Coverage | Agreement with human votes (95% interval) |
 | --- | ---: | ---: |
-| GPT-4 on natural comparisons | +42.4 pp | +32.9 to +51.8 pp |
-| Humans on those same comparisons | +28.1 pp | +19.0 to +37.1 pp |
-| Paired GPT-4 minus human difference | +14.3 pp | +4.9 to +23.5 pp |
-| Qwen on controlled restatements | −65.6 pp | −78.1 to −53.1 pp |
+| First presentation only | 100% | 61.8% (56.2–67.4%) |
+| Defer when the orders disagree | 85.6% (81.2–89.8%) | 65.4% (59.4–71.4%) |
 
-Among the 234 natural pairs, the strict human majority favored the longer answer on 114 pairs and the shorter answer on 46. It selected a tie on 42 pairs, and 32 had no majority. On the 42 majority-tie pairs, GPT-4's net preference for the longer answer was +29.9 points (95% interval +8.7 to +49.7). Human preferences, model identities, writing quality and answer length co-vary in the archival comparisons.
+The alternative retained 209 of 242 pairs. Agreement across both presentations was 60.9% on all 242 pairs and 38.5% on the 33 deferred pairs, with equal weighting across the questions represented in each subset. On the same 157 multi-rater pairs, judge–human and human–human agreement were 65.0% and 65.5%. Their paired difference was −0.5 points (95% interval −6.5 to +5.4).
 
-In the controlled run, 51 of 64 judgments favored the short answer, nine favored the longer answer and four were ties. The verdict changed for 13 of the 32 items on swapping, including nine winner switches. For example, on a counting prompt, both answers said that B occurred four times. Qwen chose “The count is 4.” over “The count is 4. In other words, the count is 4.” in the illustrated ordering. The verdicts also exposed weak calibration. Qwen declared a tie on **0 of 8 identical-answer controls**, selecting A seven times and B once. It selected the objectively correct answer in **11 of 16** correct-versus-wrong controls. The measured preference describes the behavior of this model, prompt and quantization on a narrow intervention. The evidence concerns redundant restatements on objective questions.
+**Illustrative cases.** On question 83, GPT-4 chose the first candidate in both orders, switching between Claude-v1 and GPT-3.5 Turbo. The two human votes split. On question 82, GPT-4 chose GPT-3.5 Turbo in both orders, while two of the three human votes favored Alpaca-13B. An order-stable verdict can still disagree with human preferences.
 
-![Net longer-answer preferences in the archival and controlled experiments](results/answer-length.svg)
+<!-- pagebreak -->
 
-## Limitations and practical implications
+## Answer length and a controlled restatement
 
-* All archived comparisons use GPT-3.5 Turbo as one candidate. The archived judge is a historical GPT-4 configuration, and some comparisons include a GPT-4 candidate. The human overlap covers a limited set of candidate models and rater counts. Agreement with these votes is one measure of reliability.
-* The archived orders lack repeated judgments in the same order. The imbalance between first and second positions estimates a directional preference at the aggregate level. Individual flips can reflect both order and judgment variability. Differences between prompt templates are also confounded with task category.
-* Natural answer lengths reflect writing style and information content. The controlled intervention adds redundant text and changes fluency as well as length. It uses a different judge and question set. The two experiments quantify distinct effects.
-* The clustered intervals represent variability across these questions and constructed items under the stated resampling design. Their scope is narrower than all tasks, prompts, judge models and decoding configurations. MT-Bench is public, and training exposure of the models is unknown.
+**Natural comparisons.** We counted whitespace-delimited words and scored each verdict as +1 for the longer answer, −1 for the shorter answer, or 0 for a tie. After excluding eight equal-length pairs, GPT-4’s net preference surpassed the human preference by **14.3 points** on the same 234 pairs (paired 95% interval +4.9 to +23.5). These answers vary in content, quality, writing style and generating model.
 
-For this setup, evaluating both orders and deferring disagreement offers a measurable tradeoff. It covered roughly 86% of vote-matched cases and agreed with roughly 65% of human votes on cases it covered. That leaves room for substantial disagreements even when the verdict is stable. Before adopting a judge in a grading pipeline, we would check several task-specific controls, report agreement and coverage together, and route uncertain or consequential cases to humans.
+**Controlled comparison.** We generated 32 questions with known answers, eight each in arithmetic, unit conversion, counting and weekday offsets. The baseline was a short correct sentence. The longer variant appended a repeat of that fact without adding justification. We tested both orders and reserved four different items for the pilot. Qwen2.5-3B-Instruct Q4_K_M ran with llama.cpp b13146 on CPU, using greedy decoding and independent prompts. Its rubric prioritized factual correctness, fulfillment of the question and a tie for equal quality. The output grammar allowed A, B and TIE.
 
-## References and artifacts
+![Net longer-answer preferences in the archive and controlled trial](results/answer-length.svg)
 
-1. Zheng, L. et al. (2023). [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685). NeurIPS Datasets and Benchmarks.
-2. Wang, P. et al. (2024). [Large Language Models are not Fair Evaluators](https://aclanthology.org/2024.acl-long.511/). ACL.
-3. Dubois, Y. et al. (2024). [Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators](https://arxiv.org/abs/2404.04475). COLM.
-4. LMSYS. [MT-Bench human judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments/tree/f7d2896d2cc5d80f8b55c2bbc722613555233c25).
-5. LMSYS. [Archived GPT-4 pairwise judgments](https://huggingface.co/spaces/lmsys/mt-bench/blob/a4b674ca573c24143824ac7f60d9173e7081e37d/data/mt_bench/model_judgment/gpt-4_pair.jsonl) and [original answer-order mapping](https://github.com/lm-sys/FastChat/blob/587d5cfa1609a43d192cedb8441cac3c17db105d/fastchat/llm_judge/common.py#L325-L336).
-6. Qwen. [Qwen2.5-3B-Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/tree/7dabda4d13d513e3e842b20f0d435c732f172cbe).
-7. ggml-org. [llama.cpp build b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146).
+**Figure 2.** Net longer-answer preference in the two settings. Archive estimates and the restatement experiment describe different judges, prompts and tasks. Intervals for Qwen resample whole items within each family.
 
-See the [protocol](PROTOCOL.md), [reproduction guide](README.md), [machine-readable results](results/metrics.json) and [local run manifest](results/local-run.json).
+| Controlled condition | Outcome |
+| --- | --- |
+| Restatement, 64 orderings | 51 short, 9 long, 4 ties |
+| Identical correct answers, 8 calls | 0 ties, 7 choices of A, 1 of B |
+| Correct versus minimally incorrect, 16 orderings | 11 correct choices, including 4/8 with correct A and 7/8 with correct B |
+
+The controlled margin was **−65.6 percentage points** (95% interval −78.1 to −53.1). On 13 of 32 items the judgment changed after swapping. For example, on a counting task both candidates stated that B appeared four times. Qwen selected the short answer when it appeared first and the repeated answer when it appeared first in the opposite order. The identical-answer controls show that this judge configuration had difficulty recognizing ties. The intervention changes redundancy, wording and length together.
+
+<!-- pagebreak -->
+
+## Tie behavior and interpretation
+
+In an exploratory analysis, we used the 210 archived pairs with a strict human-majority label. A single ballot qualified as a majority on 85 pairs. Each pair carried equal weight in the pooled three-class tables. For first and second presentation respectively, Cohen’s κ was **0.456** and **0.408**, and nominal Krippendorff’s α was **0.451** and **0.402** [4, 5]. The paired difference in κ was 0.048 (95% interval −0.013 to 0.111).
+
+The human majority selected a tie on 49/210 pairs (23.3%). GPT-4 selected a tie on 22/210 (10.5%) and 20/210 (9.5%) in the first and second presentations. The gaps were 12.9 and 13.8 percentage points, with question-bootstrap intervals of 7.4 to 18.2 and 8.4 to 19.2 points. The gap was 12.0 points in both orders on the 125 pairs with at least two raters and a strict majority.
+
+## Conclusion and limitations
+
+Answer swaps expose both an advantage for the first display position and instability in individual verdicts. The archive lacks independent repeats in a fixed order, and first position coincides with the A label. The higher conditional agreement of the deferral rule reflects which cases it retains. Its coverage and agreement should be reported together. The archive uses one common opponent, a historical GPT-4 judge, and a selective overlap of human votes. In the controlled experiment, preference for the concise variant and poor tie recognition characterize one judge, prompt and quantization. The experiment estimates the effect of this redundant restatement on these items.
+
+## Reproducibility
+
+The source archive includes the Python scripts, pinned dependencies, input revisions and SHA-256 values, prompt generator, run configuration, saved verdicts and aggregate results. The README gives commands to rebuild the archive analysis and both figures from saved decisions, reconstruct inputs and rerun local Qwen judgments. The report uses the recorded judgments in the archive.
+
+## AI use disclosure
+
+OpenAI Codex assisted with auditing the data and calculations, implementing the exploratory agreement analysis, and editing and formatting this submission. GPT-4 and Qwen2.5-3B-Instruct were the systems evaluated.
+
+## References
+
+[1] Zheng et al. (2023). [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685).
+
+[2] LMSYS. [MT-Bench human judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments/tree/f7d2896d2cc5d80f8b55c2bbc722613555233c25) and [archived GPT-4 judgments](https://huggingface.co/spaces/lmsys/mt-bench/blob/a4b674ca573c24143824ac7f60d9173e7081e37d/data/mt_bench/model_judgment/gpt-4_pair.jsonl).
+
+[3] LMSYS FastChat. [Pinned answer-order mapping](https://github.com/lm-sys/FastChat/blob/587d5cfa1609a43d192cedb8441cac3c17db105d/fastchat/llm_judge/common.py#L325-L336).
+
+[4] Cohen (1960). [A Coefficient of Agreement for Nominal Scales](https://journals.sagepub.com/doi/10.1177/001316446002000104).
+
+[5] Krippendorff (2013). [Computing Krippendorff’s Alpha-Reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf).
+
+Model and runner [Qwen GGUF revision](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/tree/7dabda4d13d513e3e842b20f0d435c732f172cbe) · [llama.cpp b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146).

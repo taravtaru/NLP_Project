@@ -60,7 +60,7 @@ def render(payload, destination):
     right.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     right.set_xticks([.5, .6, .7, .8, .9, 1])
     style(right)
-    fig.suptitle("Changing display order changes some judgments", x=.095, ha="left",
+    fig.suptitle("Verdict changes across answer orders", x=.095, ha="left",
                  fontsize=16, fontweight="bold")
     fig.text(.095, .045, "MT-Bench first turns. A: 2,157 pairs. B: 242 vote-matched pairs. Bars show 95% question-bootstrap intervals.",
              fontsize=9)
@@ -80,7 +80,7 @@ def render(payload, destination):
     ax.set_xticks([-.8, -.6, -.4, -.2, 0, .2, .4, .6])
     ax.set_xticklabels(["−80", "−60", "−40", "−20", "0", "+20", "+40", "+60"])
     style(ax)
-    fig.suptitle("Length preference differs across the two experiments", x=.07, ha="left",
+    fig.suptitle("Natural answer length and a controlled restatement", x=.07, ha="left",
                  fontsize=15, fontweight="bold")
     fig.text(.07, .065, "Archive: 234 pairs of different lengths. Controlled: 32 items, two orders each. Ties contribute zero.",
              fontsize=9)

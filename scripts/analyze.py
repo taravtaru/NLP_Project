@@ -78,6 +78,104 @@ def majority_match(row):
     return ((row["g1"] == target) + (row["g2"] == target)) / 2
 
 
+def contingency_agreement(matrix):
+    """Compare two nominal label sources on the same pairs."""
+    judge = list(map(sum, matrix))
+    human = list(map(sum, zip(*matrix)))
+    pairs = sum(judge)
+    observed = sum(row[i] for i, row in enumerate(matrix)) / pairs
+    expected_kappa = sum(j * h for j, h in zip(judge, human)) / pairs**2
+
+    # For two labels per pair, nominal alpha uses the pooled marginals
+    # and samples labels without replacement for the chance baseline.
+    pooled = [j + h for j, h in zip(judge, human)]
+    labels = 2 * pairs
+    expected_alpha = sum(n * (n - 1) for n in pooled) / (labels * (labels - 1))
+    return {
+        "agreement": observed,
+        "kappa": (observed - expected_kappa) / (1 - expected_kappa) if expected_kappa < 1 else None,
+        "nominal_alpha": (observed - expected_alpha) / (1 - expected_alpha) if expected_alpha < 1 else None,
+        "judge_minus_human_tie_rate": (judge[-1] - human[-1]) / pairs,
+    }
+
+
+def pooled_agreement_tables(question_counts):
+    """Pool pair counts, returning one table per presentation."""
+    totals = list(map(sum, zip(*question_counts)))
+    width = len(OUTCOMES)
+    size = width**2
+    return {
+        game: [totals[start:start + width] for start in range(offset, offset + size, width)]
+        for game, offset in (("g1", 0), ("g2", size))
+    }
+
+
+def paired_agreement_scores(tables):
+    first = contingency_agreement(tables["g1"])
+    second = contingency_agreement(tables["g2"])
+    return {
+        "g1": first,
+        "g2": second,
+        "g1_minus_g2": {
+            metric: value - second[metric] if value is not None and second[metric] is not None else None
+            for metric, value in first.items()
+        },
+    }
+
+
+def chance_agreement(rows):
+    """Estimate pair-weighted agreement and resample whole questions by category."""
+    if not rows:
+        return None
+
+    width = len(OUTCOMES)
+    size = width**2
+    counts = defaultdict(lambda: [0] * (2 * size))
+    for row in rows:
+        target = OUTCOMES.index(majority(row))
+        question_counts = counts[row["category"], row["question"]]
+        for game, offset in (("g1", 0), ("g2", size)):
+            verdict = OUTCOMES.index(row[game])
+            question_counts[offset + width * verdict + target] += 1
+
+    strata = defaultdict(list)
+    for (category, _), question_counts in sorted(counts.items()):
+        strata[category].append(question_counts)
+    groups = list(strata.values())
+    tables = pooled_agreement_tables(counts.values())
+    scores = paired_agreement_scores(tables)
+
+    rng = random.Random(SEED)
+    draws = defaultdict(list)
+    for _ in range(DRAWS):
+        selected = [cluster for group in groups for cluster in rng.choices(group, k=len(group))]
+        for game, sample in paired_agreement_scores(pooled_agreement_tables(selected)).items():
+            for metric, value in sample.items():
+                if value is not None:
+                    draws[game, metric].append(value)
+
+    intervals = {}
+    for game, point_estimates in scores.items():
+        intervals[game] = {}
+        for metric, value in point_estimates.items():
+            sample = draws[game, metric]
+            low, high = None, None
+            if len(sample) >= 2:
+                cutoffs = quantiles(sample, n=40, method="inclusive")
+                low, high = cutoffs[0], cutoffs[-1]
+            interval = {"value": value, "low": low, "high": high}
+            if len(sample) != DRAWS:
+                interval["defined_draws"] = len(sample)
+            intervals[game][metric] = interval
+    return {
+        "questions": len(counts),
+        "pairs": len(rows),
+        "g1_table": tables["g1"],
+        "g2_table": tables["g2"],
+        "metrics": intervals,
+    }
+
+
 def length_scores(row):
     idx = int(row["words"][1] > row["words"][0])
     long, short = OUTCOMES[idx], OUTCOMES[1 - idx]
@@ -112,6 +210,7 @@ def archive(rows):
     multi = [r for r in matched if sum(r["human"]) >= 2]
     strict = [r for r in matched if majority(r) is not None]
     retained = [r for r in matched if not swapped(r)]
+    deferred = [r for r in matched if swapped(r)]
     different_lengths = [r for r in matched if r["words"][0] != r["words"][1]]
     length_prefs = defaultdict(list)
     for row in different_lengths:
@@ -162,12 +261,18 @@ def archive(rows):
             "judge_human_multi": estimate(multi, agreement),
             "judge_minus_human_multi": estimate(multi, lambda r: agreement(r) - human_agreement(r)),
             "majority_match": estimate(strict, majority_match),
+            "chance_corrected": {
+                "classes": OUTCOMES,
+                "strict_majority": chance_agreement(strict),
+                "strict_majority_multiple_raters": chance_agreement([r for r in strict if sum(r["human"]) >= 2]),
+            },
             "stable_coverage": estimate(matched, lambda r: not swapped(r)),
             "stable_agreement": estimate(retained, agreement),
+            "deferred_agreement": estimate(deferred, agreement),
             "stable_pairs": len(retained),
             "retained_agreeing_votes": sum(r["human"][OUTCOMES.index(r["g1"])] for r in retained),
             "retained_human_votes": sum(sum(r["human"]) for r in retained),
-            "deferrals": len(matched) - len(retained),
+            "deferrals": len(deferred),
         },
         "length": {
             "unequal_pairs": len(different_lengths),
@@ -236,6 +341,14 @@ def local(path):
         }
         if condition in expected:
             summary[condition]["correct"] = sum(r["winner"] == expected[condition] for r in sub)
+    correct_by_position = {}
+    for label, side in (("A", "left"), ("B", "right")):
+        orders = [row for row in grouped["accuracy"] if row[side] == expected["accuracy"]]
+        correct_by_position[label] = {
+            "calls": len(orders),
+            "correct": sum(row["winner"] == expected["accuracy"] for row in orders),
+        }
+    summary["accuracy"]["correct_by_position"] = correct_by_position
     summary["restatement"]["margin"] = estimate(
         grouped["restatement"], lambda r: {"long": 1, "short": -1, "tie": 0}[r["winner"]],
         key="item", stratum="family",
